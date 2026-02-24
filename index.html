@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casino | Спокойная гавань</title>
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: #0e1a2b;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #cbd5e0;
+        }
+
+        /* Основной контейнер — мягкий синий */
+        .casino-container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 20px;
+            background: #0f1a2c;
+            border: 1px solid #2c3e50;
+            border-radius: 48px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 30, 60, 0.6);
+        }
+
+        /* Шапка с аватаркой и балансом */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            background: #132237;
+            border-radius: 80px;
+            padding: 15px 25px;
+            border: 1px solid #2c4c6e;
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            background: #1e3a5a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #3b6e9e;
+            color: #a0c0e0;
+            font-size: 2rem;
+        }
+
+        .right-panel {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        .balance-box {
+            font-size: 2rem;
+            font-weight: 600;
+            background: #0e1e30;
+            padding: 10px 25px;
+            border-radius: 50px;
+            border: 1px solid #2e5575;
+            color: #b3d9ff;
+        }
+
+        .balance-box i {
+            color: #f0b345;
+            margin-right: 10px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .soft-btn {
+            background: transparent;
+            border: 1px solid #3b6e9e;
+            color: #b3d9ff;
+            font-size: 1.2rem;
+            padding: 10px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .soft-btn:hover {
+            background: #1e3f60;
+            border-color: #5b9acf;
+            color: white;
+        }
+
+        /* Главное меню — все игры */
+        .game-menu {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .menu-item {
+            background: #132a3f;
+            border: 1px solid #2f5575;
+            border-radius: 70px;
+            padding: 15px 25px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #b3cde0;
+            cursor: pointer;
+            transition: 0.2s;
+            min-width: 140px;
+            justify-content: center;
+        }
+
+        .menu-item.active {
+            background: #1d4c7a;
+            border-color: #7bb0d9;
+            color: white;
+            box-shadow: 0 0 15px #1d4c7a;
+        }
+
+        .menu-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            filter: grayscale(0.7);
+        }
+
+        .menu-item i {
+            font-size: 1.8rem;
+        }
+
+        /* Контейнер для игр — скрыт, пока не выбрана игра */
+        .games-wrapper {
+            background: #102433;
+            border-radius: 60px;
+            padding: 30px;
+            border: 1px solid #2a4a6a;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .game-panel {
+            display: none;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .game-panel.active {
+            display: flex;
+        }
+
+        /* Общий стиль для блоков управления */
+        .bet-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            background: #1a2f44;
+            padding: 20px;
+            border-radius: 50px;
+            border: 1px solid #3d6383;
+        }
+
+        .bet-control label {
+            font-size: 1.3rem;
+            color: #b3d9ff;
+        }
+
+        .bet-input {
+            background: #0e1e30;
+            border: 1px solid #3d6e9e;
+            border-radius: 40px;
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            color: #e0f0ff;
+            width: 140px;
+            text-align: center;
+            outline: none;
+        }
+
+        .bet-multipliers {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mult-btn {
+            background: #1f405e;
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: bold;
+            padding: 10px 18px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .mult-btn:hover {
+            background: #2d5e88;
+        }
+
+        .play-btn {
+            background: #1d6f9e;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            font-weight: 600;
+            padding: 12px 35px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: auto;
+        }
+
+        .play-btn:hover {
+            background: #2b8bcb;
+        }
+
+        /* Игра BOMB 5x5 */
+        .bomb-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .bomb-cell {
+            aspect-ratio: 1;
+            background: #1a2f44;
+            border: 2px solid #2e5b82;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #c0e0ff;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #0e1a2b;
+        }
+
+        .bomb-cell:hover:not(.disabled) {
+            background: #274a6b;
+            border-color: #6fa8dc;
+        }
+
+        .bomb-cell.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* SLOTS 3x3 */
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 400px;
+            margin: 30px auto;
+        }
+
+        .slot-cell {
+            aspect-ratio: 1;
+            background: #1f3a54;
+            border: 2px solid #3e6d9c;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 8px 0 #0b1b2b;
+        }
+
+        /* DICE улучшенный */
+        .dice-selector {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .dice-number {
+            width: 90px;
+            height: 90px;
+            background: #1f3a54;
+            border: 3px solid #3d6b97;
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            font-weight: bold;
+            color: #b3d9ff;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 8px 0 #102433;
+        }
+
+        .dice-number.selected {
+            background: #2b6ca3;
+            border-color: #9ac9f0;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #1a3f60;
+        }
+
+        .dice-result {
+            font-size: 6rem;
+            text-align: center;
+            margin: 20px;
+            text-shadow: 0 5px 10px #1e4e7a;
+        }
+
+        /* Сообщения */
+        .game-message {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #aad0f5;
+            min-height: 2.5rem;
+        }
+
+        /* Модальные окна (карты) */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(10, 20, 30, 0.9);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #142b40;
+            border: 2px solid #3b77a3;
+            border-radius: 70px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 25px 40px #00000080;
+        }
+
+        .modal-content h2 {
+            text-align: center;
+            font-size: 2.3rem;
+            margin-bottom: 30px;
+            color: #cce4ff;
+        }
+
+        .card-options {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card-btn {
+            background: transparent;
+            border: 2px solid #3f78a8;
+            color: #c0dbff;
+            font-size: 1.5rem;
+            padding: 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: 0.2s;
+        }
+
+        .card-btn:hover {
+            background: #1f4d73;
+            border-color: #7bb0da;
+            color: white;
+        }
+
+        .close-modal {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="casino-container">
+        <!-- Шапка: аватар слева, баланс и кнопки справа -->
+        <div class="header">
+            <div class="avatar">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <div class="right-panel">
+                <div class="balance-box">
+                    <i class="fas fa-coins"></i>
+                    <span id="balanceDisplay">100</span>
+                </div>
+                <div class="action-buttons">
+                    <button class="soft-btn" id="depositBtn"><i class="fas fa-credit-card"></i> Пополнить</button>
+                    <button class="soft-btn" id="withdrawBtn"><i class="fas fa-money-bill-wave"></i> Вывести</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Главное меню игр (активные + в разработке) -->
+        <div class="game-menu">
+            <!-- Активные -->
+            <div class="menu-item active-game" data-game="bomb"><i class="fas fa-bomb"></i> Bomb</div>
+            <div class="menu-item active-game" data-game="slots"><i class="fas fa-sliders-h"></i> Slots</div>
+            <div class="menu-item active-game" data-game="dice"><i class="fas fa-dice"></i> Dice</div>
+            <!-- Неактивные (в разработке) -->
+            <div class="menu-item disabled" title="Скоро"><i class="fas fa-spade"></i> Poker</div>
+            <div class="menu-item disabled" title="Скоро"><i class="fas fa-roulette"></i> Roulette</div>
+            <div class="menu-item disabled" title="Скоро"><i class="fas fa-chess-queen"></i> Blackjack</div>
+        </div>
+
+        <!-- Область, где появляется выбранная игра (изначально скрыта) -->
+        <div class="games-wrapper" id="gamesWrapper" style="display: none;">
+            <!-- Bomb -->
+            <div id="bombGame" class="game-panel">
+                <div class="bet-control">
+                    <label><i class="fas fa-coins"></i> Ставка:</label>
+                    <input type="number" id="bombBet" class="bet-input" min="1" value="10">
+                    <div class="bet-multipliers">
+                        <button class="mult-btn" id="bombMult2">x2</button>
+                        <button class="mult-btn" id="bombMultHalf">/2</button>
+                    </div>
+                    <label style="margin-left: 10px;"><i class="fas fa-bomb"></i> Бомб:</label>
+                    <input type="number" id="bombCount" class="bet-input" min="1" max="24" value="3">
+                    <button class="play-btn" id="resetBombBtn"><i class="fas fa-redo-alt"></i> Новая игра</button>
+                </div>
+                <div id="bombGrid" class="bomb-grid"></div>
+                <div id="bombMessage" class="game-message"></div>
+            </div>
+
+            <!-- Slots 3x3 -->
+            <div id="slotsGame" class="game-panel">
+                <div class="bet-control">
+                    <label><i class="fas fa-coins"></i> Ставка:</label>
+                    <input type="number" id="slotsBet" class="bet-input" min="1" value="10">
+                    <div class="bet-multipliers">
+                        <button class="mult-btn" id="slotsMult2">x2</button>
+                        <button class="mult-btn" id="slotsMultHalf">/2</button>
+                    </div>
+                    <button class="play-btn" id="spinSlotsBtn"><i class="fas fa-sync-alt"></i> Крутить</button>
+                </div>
+                <div id="slotsGrid" class="slots-grid">
+                    <!-- будут сгенерированы 9 ячеек -->
+                </div>
+                <div id="slotsMessage" class="game-message"></div>
+            </div>
+
+            <!-- Dice (улучшенный) -->
+            <div id="diceGame" class="game-panel">
+                <div class="bet-control">
+                    <label><i class="fas fa-coins"></i> Ставка:</label>
+                    <input type="number" id="diceBet" class="bet-input" min="1" value="10">
+                    <div class="bet-multipliers">
+                        <button class="mult-btn" id="diceMult2">x2</button>
+                        <button class="mult-btn" id="diceMultHalf">/2</button>
+                    </div>
+                    <button class="play-btn" id="rollDiceBtn"><i class="fas fa-dice"></i> Бросить</button>
+                </div>
+                <div class="dice-selector" id="diceNumbers"></div>
+                <div id="diceResultDisplay" class="dice-result">🎲</div>
+                <div id="diceMessage" class="game-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалки пополнения/вывода (без изменений) -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-credit-card"></i> Пополнение</h2>
+            <div class="card-options">
+                <button class="card-btn" data-amount="50"><i class="fab fa-cc-visa"></i> Visa +50</button>
+                <button class="card-btn" data-amount="100"><i class="fab fa-cc-mastercard"></i> Mastercard +100</button>
+                <button class="card-btn" data-amount="200"><i class="fab fa-cc-amex"></i> American Express +200</button>
+            </div>
+            <button class="soft-btn close-modal" id="closeDepositModal">Закрыть</button>
+        </div>
+    </div>
+
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <h2><i class="fas fa-money-bill-wave"></i> Вывод</h2>
+            <div class="card-options">
+                <button class="card-btn" data-amount="50"><i class="fab fa-cc-visa"></i> Visa 50</button>
+                <button class="card-btn" data-amount="100"><i class="fab fa-cc-mastercard"></i> Mastercard 100</button>
+                <button class="card-btn" data-amount="200"><i class="fab fa-cc-amex"></i> Amex 200</button>
+            </div>
+            <button class="soft-btn close-modal" id="closeWithdrawModal">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // Баланс
+            let balance = 100;
+            const balanceSpan = document.getElementById('balanceDisplay');
+            const gamesWrapper = document.getElementById('gamesWrapper');
+
+            // Состояние: активная игра (ни одной при старте)
+            let currentGame = null;
+
+            // Меню: активные пункты
+            const menuItems = document.querySelectorAll('.menu-item.active-game');
+            const panels = {
+                bomb: document.getElementById('bombGame'),
+                slots: document.getElementById('slotsGame'),
+                dice: document.getElementById('diceGame')
+            };
+
+            // При клике на активную игру показываем её, скрываем остальные, отображаем wrapper
+            menuItems.forEach(item => {
+                item.addEventListener('click', (e) => {
+                    const game = item.dataset.game;
+                    if (!game) return;
+
+                    // Скрываем все панели
+                    Object.values(panels).forEach(p => p.classList.remove('active'));
+                    panels[game].classList.add('active');
+                    gamesWrapper.style.display = 'flex'; // показываем блок с игрой
+
+                    // Подсветка активного пункта меню (опционально)
+                    document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+                    item.classList.add('active');
+
+                    currentGame = game;
+
+                    // Сброс игры при первом открытии? Можно оставить как есть.
+                    if (game === 'bomb') resetBombGame(true);
+                    if (game === 'dice') selectedDice = null;
+                });
+            });
+
+            // Неактивные пункты меню просто не имеют обработчика (css уже disabled)
+
+            // Обновление баланса
+            function updateBalance() {
+                balanceSpan.textContent = balance;
+            }
+
+            // ---------- Модалки карт ----------
+            const depositModal = document.getElementById('depositModal');
+            const withdrawModal = document.getElementById('withdrawModal');
+
+            document.getElementById('depositBtn').addEventListener('click', () => {
+                depositModal.classList.add('active');
+            });
+            document.getElementById('withdrawBtn').addEventListener('click', () => {
+                withdrawModal.classList.add('active');
+            });
+
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    depositModal.classList.remove('active');
+                    withdrawModal.classList.remove('active');
+                });
+            });
+
+            document.querySelectorAll('#depositModal .card-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const amount = parseInt(e.currentTarget.dataset.amount, 10);
+                    balance += amount;
+                    updateBalance();
+                    depositModal.classList.remove('active');
+                });
+            });
+
+            document.querySelectorAll('#withdrawModal .card-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const amount = parseInt(e.currentTarget.dataset.amount, 10);
+                    if (balance >= amount) {
+                        balance -= amount;
+                        updateBalance();
+                    } else {
+                        alert('Недостаточно средств!');
+                    }
+                    withdrawModal.classList.remove('active');
+                });
+            });
+
+            // Закрытие модалок по клику вне
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('modal')) {
+                    e.target.classList.remove('active');
+                }
+            });
+
+            // ---------- Общие функции для множителей ставки ----------
+            function setupMultipliers(inputId, mult2Id, multHalfId) {
+                const input = document.getElementById(inputId);
+                document.getElementById(mult2Id).addEventListener('click', () => {
+                    input.value = parseInt(input.value) * 2;
+                });
+                document.getElementById(multHalfId).addEventListener('click', () => {
+                    let val = parseInt(input.value) / 2;
+                    if (val < 1) val = 1;
+                    input.value = Math.floor(val);
+                });
+            }
+
+            setupMultipliers('bombBet', 'bombMult2', 'bombMultHalf');
+            setupMultipliers('slotsBet', 'slotsMult2', 'slotsMultHalf');
+            setupMultipliers('diceBet', 'diceMult2', 'diceMultHalf');
+
+            // ---------- BOMB (5x5, настраиваемое число бомб) ----------
+            const bombGrid = document.getElementById('bombGrid');
+            const bombMessage = document.getElementById('bombMessage');
+            const bombBetInput = document.getElementById('bombBet');
+            const bombCountInput = document.getElementById('bombCount');
+
+            let bombCells = [];
+            let bombActive = false; // разрешено ли кликать
+            let bombIndices = []; // массив индексов бомб
+
+            function createBombGrid() {
+                bombGrid.innerHTML = '';
+                bombCells = [];
+                for (let i = 0; i < 25; i++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('bomb-cell');
+                    cell.dataset.index = i;
+                    cell.textContent = '?';
+                    cell.addEventListener('click', onBombCellClick);
+                    bombGrid.appendChild(cell);
+                    bombCells.push(cell);
+                }
+            }
+
+            function resetBombGame(keepMessage = false) {
+                const bombs = parseInt(bombCountInput.value, 10);
+                if (bombs < 1 || bombs > 24) {
+                    alert('Количество бомб должно быть от 1 до 24');
+                    return;
+                }
+
+                // Генерируем случайные позиции бомб
+                const allIndices = Array.from({ length: 25 }, (_, i) => i);
+                for (let i = allIndices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [allIndices[i], allIndices[j]] = [allIndices[j], allIndices[i]];
+                }
+                bombIndices = allIndices.slice(0, bombs);
+
+                bombActive = true;
+                bombCells.forEach(cell => {
+                    cell.classList.remove('disabled');
+                    cell.textContent = '?';
+                    cell.style.background = '';
+                });
+                if (!keepMessage) bombMessage.textContent = '';
+            }
+
+            function onBombCellClick(e) {
+                if (!bombActive) return;
+                const cell = e.currentTarget;
+                const index = parseInt(cell.dataset.index, 10);
+                const bet = parseInt(bombBetInput.value, 10);
+                const bombs = bombIndices.length;
+
+                if (isNaN(bet) || bet <= 0) {
+                    bombMessage.textContent = 'Введите ставку';
+                    return;
+                }
+                if (balance < bet) {
+                    bombMessage.textContent = 'Недостаточно средств!';
+                    return;
+                }
+
+                // Списываем ставку
+                balance -= bet;
+                updateBalance();
+
+                if (bombIndices.includes(index)) {
+                    // Бомба
+                    cell.textContent = '💣';
+                    cell.style.background = '#4a2f2f';
+                    bombMessage.textContent = 'Бомба! Вы проиграли.';
+                    bombActive = false;
+                    bombCells.forEach(c => c.classList.add('disabled'));
+                } else {
+                    // Безопасно — выигрыш с коэффициентом (всего ячеек / безопасные ячейки)
+                    const safe = 25 - bombs;
+                    const multiplier = 25 / safe; // например 25/22≈1.136
+                    const win = Math.floor(bet * multiplier);
+                    balance += win;
+                    updateBalance();
+                    cell.textContent = '💎';
+                    cell.style.background = '#1f4f2f';
+                    bombMessage.textContent = `Вы выиграли ${win}! Ячейка безопасна.`;
+                    bombActive = false;
+                    bombCells.forEach(c => c.classList.add('disabled'));
+                }
+            }
+
+            document.getElementById('resetBombBtn').addEventListener('click', () => {
+                resetBombGame();
+            });
+
+            createBombGrid();
+            // Не активируем игру до выбора в меню, но сетка готова.
+
+            // ---------- SLOTS 3x3 ----------
+            const slotsGrid = document.getElementById('slotsGrid');
+            const slotsMessage = document.getElementById('slotsMessage');
+            const slotsBetInput = document.getElementById('slotsBet');
+            const spinBtn = document.getElementById('spinSlotsBtn');
+
+            // Символы (без 7)
+            const slotSymbols = ['🍒', '🍋', '🍊', '💎', '🔔', '⭐', '🍉', '🍇'];
+            let slotsCells = [];
+
+            function createSlotsGrid() {
+                slotsGrid.innerHTML = '';
+                for (let i = 0; i < 9; i++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('slot-cell');
+                    cell.id = `slot-${i}`;
+                    cell.textContent = slotSymbols[0];
+                    slotsGrid.appendChild(cell);
+                    slotsCells.push(cell);
+                }
+            }
+            createSlotsGrid();
+
+            function checkSlotsWin(matrix) {
+                // матрица 3x3, индексы: 0-2 верхний ряд, 3-5 средний, 6-8 нижний
+                const lines = [
+                    [0,1,2], [3,4,5], [6,7,8], // горизонтали
+                    [0,3,6], [1,4,7], [2,5,8], // вертикали
+                    [0,4,8], [2,4,6]           // диагонали
+                ];
+                let winCount = 0;
+                for (let line of lines) {
+                    const [a,b,c] = line;
+                    if (matrix[a] === matrix[b] && matrix[b] === matrix[c]) {
+                        winCount++;
+                    }
+                }
+                // дополнительно: если все 9 одинаковые — суперприз
+                const allSame = matrix.every(sym => sym === matrix[0]);
+                if (allSame) winCount += 10; // большой бонус
+                return winCount;
+            }
+
+            spinBtn.addEventListener('click', () => {
+                const bet = parseInt(slotsBetInput.value, 10);
+                if (isNaN(bet) || bet <= 0) {
+                    slotsMessage.textContent = 'Введите ставку';
+                    return;
+                }
+                if (balance < bet) {
+                    slotsMessage.textContent = 'Недостаточно средств!';
+                    return;
+                }
+
+                balance -= bet;
+                updateBalance();
+
+                // Генерируем случайные символы
+                const matrix = [];
+                for (let i = 0; i < 9; i++) {
+                    const sym = slotSymbols[Math.floor(Math.random() * slotSymbols.length)];
+                    matrix.push(sym);
+                    slotsCells[i].textContent = sym;
+                }
+
+                const winLines = checkSlotsWin(matrix);
+                if (winLines > 0) {
+                    let winAmount = bet * winLines * 2; // за каждую линию x2
+                    balance += winAmount;
+                    slotsMessage.textContent = `Выигрыш ${winAmount} (${winLines} линий)!`;
+                } else {
+                    slotsMessage.textContent = 'Повезёт в следующий раз';
+                }
+                updateBalance();
+            });
+
+            // ---------- DICE (улучшенный) ----------
+            const diceNumbersDiv = document.getElementById('diceNumbers');
+            const diceBetInput = document.getElementById('diceBet');
+            const rollBtn = document.getElementById('rollDiceBtn');
+            const diceResultDisplay = document.getElementById('diceResultDisplay');
+            const diceMessage = document.getElementById('diceMessage');
+            let selectedDice = null;
+
+            // Создаём цифры 1-6
+            for (let i = 1; i <= 6; i++) {
+                const numDiv = document.createElement('div');
+                numDiv.classList.add('dice-number');
+                numDiv.textContent = i;
+                numDiv.dataset.value = i;
+                numDiv.addEventListener('click', () => {
+                    document.querySelectorAll('.dice-number').forEach(d => d.classList.remove('selected'));
+                    numDiv.classList.add('selected');
+                    selectedDice = i;
+                });
+                diceNumbersDiv.appendChild(numDiv);
+            }
+
+            rollBtn.addEventListener('click', () => {
+                const bet = parseInt(diceBetInput.value, 10);
+                if (isNaN(bet) || bet <= 0) {
+                    diceMessage.textContent = 'Введите ставку';
+                    return;
+                }
+                if (selectedDice === null) {
+                    diceMessage.textContent = 'Выберите число!';
+                    return;
+                }
+                if (balance < bet) {
+                    diceMessage.textContent = 'Недостаточно средств!';
+                    return;
+                }
+
+                balance -= bet;
+                updateBalance();
+
+                // Анимация (имитация)
+                diceResultDisplay.style.transform = 'scale(1.2)';
+                setTimeout(() => diceResultDisplay.style.transform = '', 150);
+
+                const roll = Math.floor(Math.random() * 6) + 1;
+                diceResultDisplay.textContent = `🎲 ${roll}`;
+
+                if (roll === selectedDice) {
+                    const win = bet * 6;
+                    balance += win;
+                    diceMessage.textContent = `Поздравляем! Выигрыш ${win}!`;
+                } else {
+                    diceMessage.textContent = `Выпало ${roll}. Не угадали.`;
+                }
+                updateBalance();
+
+                // Сброс выбора
+                selectedDice = null;
+                document.querySelectorAll('.dice-number').forEach(d => d.classList.remove('selected'));
+            });
+
+            // Первоначальное состояние: игры скрыты, пока не выбраны
+            gamesWrapper.style.display = 'none';
+            updateBalance();
+        })();
+    </script>
+</body>
+</html>
